@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 440" width="780" height="440" font-family="-apple-system, Segoe UI, Roboto, sans-serif">
+<title>netinfo-monitor dashboard mockup</title>
+<rect width="780" height="440" rx="10" fill="#131417"/>
+<path d="M 60,150 C 115.0,150 115.0,150 170,150" fill="none" stroke="#f2994a" stroke-width="3" stroke-linecap="round"/>
+<path d="M 170,150 C 260.0,150 260.0,150 350,150" fill="none" stroke="#f2994a" stroke-width="3" stroke-linecap="round"/>
+<path d="M 350,150 C 485.0,150 485.0,30 620,30" fill="none" stroke="#c34fd6" stroke-width="3" stroke-linecap="round"/>
+<path d="M 350,150 C 485.0,150 485.0,150 620,150" fill="none" stroke="#3fb950" stroke-width="3" stroke-linecap="round"/>
+<path d="M 350,150 C 485.0,150 485.0,270 620,270" fill="none" stroke="#4f8fd6" stroke-width="3" stroke-linecap="round"/>
+<path d="M 350,150 C 485.0,150 485.0,390 620,390" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"/>
+<path d="M 60,150 C 130.0,150 130.0,220 200,220" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
+<path d="M 200,220 C 275.0,220 275.0,270 350,270" fill="none" stroke="#8b949e" stroke-width="3" stroke-linecap="round"/>
+<g fill="#565f70"><ellipse cx="60" cy="158" rx="34" ry="13"/><circle cx="44" cy="148" r="15"/><circle cx="64" cy="139" r="19"/><circle cx="83" cy="150" r="13"/></g>
+<text x="60" y="154" fill="#0d1117" font-size="13" font-weight="600" text-anchor="middle">Internet</text>
+<text x="12" y="22" fill="#8b949e" font-size="12">Updated Dec 13, 9:30 AM · mockup with sample data</text>
+<text x="170" y="134" fill="#e6e6e6" font-size="15" text-anchor="middle" dominant-baseline="middle">Cable Modem</text>
+<circle cx="170" cy="150" r="7" fill="#f2994a" stroke="#131417" stroke-width="3"/>
+<text x="350" y="134" fill="#e6e6e6" font-size="15" text-anchor="middle" dominant-baseline="middle">Router</text>
+<circle cx="350" cy="150" r="7" fill="#f2994a" stroke="#131417" stroke-width="3"/>
+<text x="620" y="54" fill="#e6e6e6" font-size="15" text-anchor="middle" dominant-baseline="middle">APC UPS</text>
+<circle cx="620" cy="30" r="7" fill="#c34fd6" stroke="#131417" stroke-width="3"/>
+<text x="620" y="174" fill="#e6e6e6" font-size="15" text-anchor="middle" dominant-baseline="middle">WLC / APs</text>
+<circle cx="620" cy="150" r="7" fill="#3fb950" stroke="#131417" stroke-width="3"/>
+<text x="620" y="294" fill="#e6e6e6" font-size="15" text-anchor="middle" dominant-baseline="middle">Proxmox Host</text>
+<circle cx="620" cy="270" r="7" fill="#4f8fd6" stroke="#131417" stroke-width="3"/>
+<text x="620" y="414" fill="#e6e6e6" font-size="15" text-anchor="middle" dominant-baseline="middle">Home Assistant</text>
+<circle cx="620" cy="390" r="7" fill="#2dd4bf" stroke="#131417" stroke-width="3"/>
+<text x="172" y="244" fill="#e6e6e6" font-size="15" text-anchor="middle" dominant-baseline="middle">Cloudflare Tunnel</text>
+<circle cx="200" cy="220" r="7" fill="#eab308" stroke="#131417" stroke-width="3"/>
+<text x="350" y="294" fill="#8b949e" font-size="15" text-anchor="middle" dominant-baseline="middle">Beacon WLC</text>
+<circle cx="350" cy="270" r="7" fill="#8b949e" stroke="#131417" stroke-width="3"/>
+<g><rect x="40" y="275" width="206" height="150" rx="8" fill="#1c1f26" stroke="#333844"/>
+<circle cx="56" cy="295" r="4" fill="#3fb950"/><text x="68" y="299" fill="#e6e6e6" font-size="13" font-weight="600">Router</text>
+<text x="54" y="321" fill="#8b949e" font-size="12">ISP active</text><text x="232" y="321" fill="#e6e6e6" font-size="12" text-anchor="end">Spectrum</text>
+<text x="54" y="338" fill="#8b949e" font-size="12">Public IP</text><text x="232" y="338" fill="#e6e6e6" font-size="12" text-anchor="end">203.0.113.10</text>
+<text x="54" y="355" fill="#8b949e" font-size="12">Inbound</text><text x="232" y="355" fill="#e6e6e6" font-size="12" text-anchor="end">42.1 Mbps</text>
+<text x="54" y="372" fill="#8b949e" font-size="12">Outbound</text><text x="232" y="372" fill="#e6e6e6" font-size="12" text-anchor="end">7.3 Mbps</text>
+<text x="54" y="389" fill="#8b949e" font-size="12">Uptime</text><text x="232" y="389" fill="#e6e6e6" font-size="12" text-anchor="end">18 days</text>
+<text x="54" y="406" fill="#8b949e" font-size="12">CPU temp</text><text x="232" y="406" fill="#e6e6e6" font-size="12" text-anchor="end">104 °F</text>
+</g>
+</svg>
