@@ -1,0 +1,109 @@
+:root {
+  --bg: #131417;
+  --text: #e6e6e6;
+  --text-dim: #8b949e;
+  --ok: #3fb950;
+  --warn: #d29922;
+  --bad: #f85149;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: 8px;
+}
+
+#topology {
+  width: 100%;
+  max-width: 780px;
+  height: auto;
+  display: block;
+}
+
+.station-label {
+  font-size: 15px;
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  dominant-baseline: middle;
+}
+
+.station-circle {
+  cursor: pointer;
+  transition: r 0.15s ease;
+}
+
+.station-circle:hover {
+  r: 9;
+}
+
+.station-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+#tooltip {
+  position: fixed;
+  display: none;
+  background: #1c1f26;
+  border: 1px solid #333844;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text);
+  pointer-events: none;
+  z-index: 1000;
+  min-width: 160px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  max-height: 320px;
+  overflow: hidden;
+}
+
+#tooltip .tooltip-title {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#tooltip .status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+#tooltip .status-dot.ok { background: var(--ok); }
+#tooltip .status-dot.warn { background: var(--warn); }
+#tooltip .status-dot.bad { background: var(--bad); }
+
+#tooltip .metric-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--text-dim);
+}
+
+#tooltip .metric-row .v {
+  color: var(--text);
+  white-space: pre-line;
+  text-align: right;
+}
+
+#tooltip .metric-block {
+  margin: 6px 0 2px 0;
+}
+
+#tooltip .metric-label {
+  color: var(--text-dim);
+  margin-bottom: 2px;
+}
+
+#tooltip .metric-list-item {
+  color: var(--text);
+  padding-left: 8px;
+}

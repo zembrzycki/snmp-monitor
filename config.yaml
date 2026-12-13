@@ -1,0 +1,267 @@
+# ============================================================
+# netinfo-monitor device configuration
+# Add / remove / edit devices here. No code changes needed for
+# a device whose "type" already exists below (snmp or scrape).
+# ============================================================
+
+poll_interval_seconds: 60
+
+home_assistant:
+  enabled: true
+  url: "http://10.10.10.9"     # confirm this matches your HA instance
+  token: !secret ha_token
+
+devices:
+
+  # -------------------- Internet reachability --------------------
+  - id: internet
+    type: ping
+    host: 8.8.4.4
+    timeout_seconds: 2
+    # Public IP now comes from the router's own WAN interface (router
+    # device, via RESTCONF) instead of an external service call.
+    check_public_ip: false
+
+  # -------------------- Router --------------------
+  # Fully RESTCONF, no SNMP -- every metric verified against real device
+  # payloads before being wired in. Route-table read replaces the old
+  # IP-SLA-heuristic isp_active; public IP, traffic rate, uptime, IOS
+  # version, cellular RSSI, and CPU temp all come straight from the
+  # router instead of SNMP OIDs or an external service call.
+  - id: router
+    type: restconf_router
+    host: r01.7p.net
+    username: !secret restconf_router_username
+    password: !secret restconf_router_password
+    verify_ssl: false
+    wan_interface: "GigabitEthernet0/0/0"
+    cellular_interface: "Cellular0/2/0"
+    temp_sensor_name: "Temp: CPU"
+    isp_labels:
+      "GigabitEthernet0/0/0": "Spectrum"
+      # Kept as exactly "Verizon" (not a more descriptive label) to match
+      # the zrated ESPHome panels' firmware, which does an exact string
+      # comparison (`== "Verizon"`) to decide whether to show the cellular
+      # icon. Changing this label would silently break that indicator
+      # across every physical panel without a firmware reflash.
+      "Cellular0/2/0": "Verizon"
+
+  # -------------------- WLC / APs --------------------
+  # NOTE: association-count metric intentionally left out until
+  # the raw SNMP return format (bare number vs embedded in an
+  # interface name/alias) is confirmed. Add it back in once known,
+  # e.g.:
+  #   associations:
+  #     oid: "1.3.6.1.4.1.9.2.2.1.1.28.3"
+  #     transform: "..."   # or a "regex" key if the value needs extracting from text
+  # -------------------- WLC / APs --------------------
+  # RESTCONF, not SNMP -- this platform has no native SNMP OIDs for AP
+  # identity, channel, or TX power data (confirmed dead end after
+  # checking AIRESPACE-WIRELESS-MIB, the entity-sensor table, and
+  # extensive enterprise-OID identification). Replaces the SNMP-based
+  # uptime_days/associations/cpu_1min_percent/ap_count entirely.
+  # Uses a self-signed cert (confirmed via Cisco's own EWC docs), same
+  # as Proxmox.
+  - id: wlc
+    type: restconf_wlc
+    host: wlc.7p.net
+    username: !secret restconf_wlc_username
+    password: !secret restconf_wlc_password
+    verify_ssl: false
+
+  # -------------------- APC UPS --------------------
+  - id: ups
+    type: snmp
+    host: ups1.7p.net
+    community: !secret snmp_community
+    version: "2c"
+    metrics:
+      battery_percent:
+        oid: "1.3.6.1.4.1.318.1.1.1.2.2.1.0"
+      runtime_minutes:
+        # Raw SNMP value is in hundredths of a second -- /100 for seconds,
+        # /60 again for minutes -> /6000 total. Truncated like every other
+        # duration metric in this project (whole minutes, not fractional).
+        oid: "1.3.6.1.4.1.318.1.1.1.2.2.3.0"
+        transform: "value / 6000"
+        truncate: true
+      load_percent:
+        oid: "1.3.6.1.4.1.318.1.1.1.4.2.3.0"
+      battery_temp_c:
+        oid: "1.3.6.1.4.1.318.1.1.1.2.2.2.0"
+      battery_status:
+        oid: "1.3.6.1.4.1.318.1.1.1.2.2.4.0"
+        map:
+          1: "Good"
+          2: "Failed"
+      input_voltage:
+        oid: "1.3.6.1.4.1.318.1.1.1.3.2.1.0"
+      last_transfer_reason:
+        oid: "1.3.6.1.4.1.318.1.1.1.3.2.5.0"
+        map:
+          1: "No Events"
+          2: "High line voltage"
+          3: "Brownout"
+          4: "Low input voltage"
+          5: "Small temporary power drop"
+          6: "Large temporary power drop"
+          7: "Distorted Input"
+          8: "Large spike"
+          9: "Self test"
+          10: "Rapid change of input"
+      output_current_a:
+        oid: "1.3.6.1.4.1.318.1.1.1.4.2.4.0"
+      last_self_test_result:
+        oid: "1.3.6.1.4.1.318.1.1.1.7.2.3.0"
+        map:
+          1: "OK"
+          2: "Failed"
+          3: "Invalid Test"
+          4: "Test In Progress"
+      communication_status:
+        oid: "1.3.6.1.4.1.318.1.1.1.8.1.0"
+        map:
+          1: "on"
+          2: "off"
+      status:
+        oid: "1.3.6.1.4.1.318.1.1.1.4.1.1.0"
+        map:
+          1: "Unknown"
+          2: "Utility"
+          3: "Battery"
+          4: "On Smart Boost"
+          5: "Timed Sleeping"
+          6: "Software Bypass"
+          7: "Off"
+          8: "Rebooting"
+          9: "Switched Bypass"
+          10: "Hardware Failure Bypass"
+          11: "Sleeping Until Power Returns"
+          12: "On Smart Trim"
+      outlet_group_1:
+        oid: ".1.3.6.1.4.1.318.1.1.1.12.3.2.1.3.2"
+        map:
+          1: "on"
+          2: "off"
+      outlet_group_2:
+        oid: ".1.3.6.1.4.1.318.1.1.1.12.3.2.1.3.3"
+        map:
+          1: "on"
+          2: "off"
+
+  # -------------------- Proxmox host --------------------
+  - id: proxmox
+    type: snmp
+    host: 10.10.10.60
+    community: !secret snmp_community
+    version: "2c"
+    metrics:
+      temp_f:
+        oid: "1.3.6.1.4.1.2021.13.16.2.1.3.2"
+        transform: "((value * 0.001) * 1.8) + 32"
+  # Proxmox VM-level status (which VMs are up/down, CPU/RAM per VM) would
+  # come from the Proxmox API, not SNMP -- that's a separate module (a
+  # 4th collector type: "proxmox_api") that needs the API host + an API
+  # token before it can be built. Not included until that's confirmed.
+
+  # -------------------- Beacon WLC --------------------
+  # NOT part of this network's physical infrastructure -- included for
+  # visibility only. Kept out of the topology chain in the web UI.
+  - id: beacon_wlc
+    type: snmp
+    host: r01.beacononthird.com
+    community: !secret snmp_community_beacon
+    version: "2c"
+    metrics:
+      uptime_days:
+        oid: "1.3.6.1.2.1.1.3.0"
+        transform: "value / 8640000"
+        truncate: true
+      associations:
+        oid: "1.3.6.1.4.1.9.9.618.1.8.12.0"
+      online_aps:
+        # AIRESPACE-WIRELESS-MIB::bsnAPName -- this platform (real AireOS
+        # WLC, unlike the embedded one) actually supports this MIB, unlike
+        # the embedded WLC. Walking it lists every currently-joined AP by
+        # name; row count doubles as the AP count.
+        walk_oid: "1.3.6.1.4.1.14179.2.2.1.1.3"
+        walk_join: "\n"
+        walk_count_as: online_ap_count
+
+  # -------------------- Home Assistant host --------------------
+  # Reads FROM Home Assistant's own REST API -- these entities already
+  # exist via HA's own System Monitor / Update / Watchman integrations,
+  # so we pull them rather than re-implementing that data collection.
+  - id: homeassistant
+    type: ha_pull
+    # ha_url/token intentionally omitted -- inherited from the
+    # home_assistant: block at the top of this file, so there's exactly
+    # one place to configure the HA connection, not two.
+    metrics:
+      last_boot:
+        entity: sensor.last_boot
+      cpu_percent:
+        entity: sensor.processor_use
+      memory_percent:
+        entity: sensor.memory_use_percent
+      disk_percent:
+        entity: sensor.disk_use_percent
+      core_update_available:
+        entity: update.home_assistant_core_update
+      core_installed_version:
+        entity: update.home_assistant_core_update
+        attribute: installed_version
+      core_latest_version:
+        entity: update.home_assistant_core_update
+        attribute: latest_version
+      os_update_available:
+        entity: update.home_assistant_operating_system_update
+      supervisor_update_available:
+        entity: update.home_assistant_supervisor_update
+      watchman_missing_actions:
+        entity: sensor.watchman_missing_actions
+      watchman_missing_entities:
+        entity: sensor.watchman_missing_entities
+
+  # -------------------- Beacon Cloudflare Tunnel status --------------------
+  # Direct Cloudflare API call, not routed through HA. Its own station on
+  # the map, sitting between Internet and the Beacon WLC.
+  - id: cloudflare_tunnel
+    type: cloudflare_tunnel
+    account_id: !secret cloudflare_accountID
+    api_token: !secret cloudflare_API_Token
+    tunnel_name: "Beacon HOA"
+
+  # -------------------- Proxmox VM/container status --------------------
+  # Direct Proxmox API call (not through HA's Proxmox VE integration).
+  # Node name is auto-discovered, not hardcoded here.
+  # NOTE: despite the secret names below, these are an API token id/secret
+  # (haos@pam!haos style), not a real username/password login.
+  - id: proxmox_vms
+    type: proxmox_api
+    host: 10.10.10.60
+    port: 8006
+    token_id: !secret proxmox_username
+    token_secret: !secret proxmox_password
+    verify_ssl: false   # self-signed cert, confirmed
+
+  # -------------------- Arris SB6183 cable modem --------------------
+  - id: arris
+    type: scrape
+    pages:
+      - url: "http://192.168.100.1/RgSwInfo.asp"
+        timeout: 10
+        fields:
+          uptime_days:
+            select: "table:nth-child(5) > tr:nth-child(2) > td:nth-child(2)"
+            split_first_word: true
+      - url: "http://192.168.100.1/RgConnect.asp"
+        timeout: 10
+        fields:
+          snr_db:
+            select: "form > center:nth-child(5) > table > tr:nth-child(3) > td:nth-child(7)"
+            split_first_word: true
+          power_dbmv:
+            select: "form > center:nth-child(5) > table > tr:nth-child(3) > td:nth-child(6)"
+          codeword_errors:
+            select: "form > center:nth-child(5) > table > tr:nth-child(3) > td:nth-child(9)"

@@ -1,0 +1,4 @@
+secrets.yaml
+web/data/status.json
+__pycache__/
+*.pyc

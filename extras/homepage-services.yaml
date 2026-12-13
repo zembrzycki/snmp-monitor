@@ -1,0 +1,61 @@
+    - WAN Router:
+        icon: mdi-router-network
+        href: https://r01.7p.net:4434
+        description: Cisco c1121 Router
+        widget:
+            type: homeassistant
+            url: "http://10.10.10.9"
+            key: YOUR_NEW_TOKEN_HERE
+
+            custom:
+              - template: >-
+                  {{ state_attr('sensor.network_router', 'outbound_mbps') }} Mbps
+                label: Outbound
+              - template: >-
+                  {{ state_attr('sensor.network_router', 'inbound_mbps') }} Mbps
+                label: Inbound
+    - Wireless LAN Controller:
+        icon: mdi-wifi
+        href: https://wlc.7p.net
+        description: Cisco 9120 AP
+        widget:
+            type: homeassistant
+            url: "http://10.10.10.9"
+            key: YOUR_NEW_TOKEN_HERE
+
+            custom:
+              - template: >-
+                  {{ state_attr('sensor.network_wlc', 'client_count') }}
+                label: Connected Clients
+    - APC UPS:
+        icon: mdi-car-battery
+        href: https://ups1.7p.net
+        description: Smart-UPS 500
+        widget:
+            type: homeassistant
+            url: "http://10.10.10.9"
+            key: YOUR_NEW_TOKEN_HERE
+
+            custom:
+              - template: >-
+                  {{ state_attr('sensor.network_ups', 'battery_percent') }}%
+                label: Battery
+              - template: >-
+                  {{ state_attr('sensor.network_ups', 'runtime_minutes') }} min
+                label: Runtime
+    - Cable Modem:
+        icon: mdi-ethernet-cable
+        href: http://192.168.100.1
+        description: Arris SB6183 Cable Modem
+        widget:
+            type: homeassistant
+            url: "http://10.10.10.9"
+            key: YOUR_NEW_TOKEN_HERE
+
+            custom:
+              - template: >-
+                  {{ state_attr('sensor.network_arris', 'snr_db') }} dB
+                label: SNR
+              - template: >-
+                  {{ state_attr('sensor.network_arris', 'codeword_errors') }}
+                label: Errors

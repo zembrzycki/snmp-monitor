@@ -1,0 +1,19 @@
+services:
+  netinfo-monitor:
+    build: .
+    container_name: netinfo-monitor
+    restart: unless-stopped
+    # host networking so SNMP requests go out with the container host's
+    # real source IP -- same reasoning as arp-watch-scanner. Note this
+    # means the "ports:" key doesn't apply (Docker ignores it under host
+    # networking) -- WEB_PORT below is what actually controls the port.
+    network_mode: host
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./secrets.yaml:/app/secrets.yaml:ro
+      - ./web/data:/app/web/data
+    environment:
+      - CONFIG_PATH=/app/config.yaml
+      - SECRETS_PATH=/app/secrets.yaml
+      - DATA_PATH=/app/web/data/status.json
+      - WEB_PORT=8084
